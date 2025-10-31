@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bemi Creatives - QR Menu Platform</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide Icons for a modern SaaS look -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Configure Tailwind to use Inter font */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        :root {
+            --primary-color: #00A884; /* Bright Teal/Green Accent */
+            --primary-hover: #008f73;
+            --text-color: #1f2937; /* Dark Gray */
+            --bg-light: #f9fafb; /* Off-White Background */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden; /* prevent accidental horizontal scroll on mobile */
+        }
+        
+        .hero-wrapper {
+            background-image: url('./Gemini_Generated_Image_oxejnioxejnioxej.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-color: var(--bg-light);
+            position: relative;
+            color: var(--text-color);
+            min-height: 100vh;
+        }
+
+        /* Add overlay for better text readability */
+        .hero-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1;
+        }
+
+        /* make hero sit above overlay; leave #navbar to use its fixed positioning and high z-index */
+        .hero {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Custom utility class for the soft, modern shadow (similar to Notion/Stripe) */
+        .saas-shadow {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.03);
+        }
+
+        nav {
+    transition: background-color 0.3s ease, backdrop-filter 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* New navbar styles for transparent -> glass effect */
+.nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: transparent;
+    padding: 1.5rem 1rem;
+    border-radius: 9999px;
+    transition: all 300ms ease;
+    color: #fff;
+}
+.nav-inner .logo-img{
+    width: 7rem; /* 112px */
+    transition: width 300ms ease, transform 300ms ease;
+}
+.nav-links .nav-link{ color: #fff; text-decoration: none; }
+.nav-links .underline{ position: absolute; left:0; bottom:-6px; height:3px; width:0; background: #fff; transition: width 300ms ease; }
+.nav-links .nav-link:hover .underline{ width:100%; }
+.contact-btn{ background-color: var(--primary-color); color: #fff; box-shadow: 0 4px 15px rgba(0,168,132,0.4); }
+
+/* Scrolled state (glass, smaller, rounded ends) */
+.nav-inner.scrolled{
+    padding: 0.45rem 1rem;
+    background: rgba(255,255,255,0.32);
+    backdrop-filter: blur(8px) saturate(120%);
+    -webkit-backdrop-filter: blur(8px) saturate(120%);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+    border-radius: 9999px;
+    transform: translateY(-2px);
+    color: var(--text-color);
+}
+.nav-inner.scrolled .logo-img{ width: 4.5rem; }
+.nav-inner.scrolled .nav-links .nav-link{ color: var(--text-color); }
+.nav-inner.scrolled .underline{ background: var(--text-color); }
+.nav-inner.scrolled .contact-btn{ background-color: white; color: var(--primary-color); box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid rgba(0,0,0,0.06); }
+
+/* Mobile hamburger icon color */
+#mobile-menu-btn{ color: var(--primary-color) !important; }
+#mobile-menu-btn i{ color: var(--primary-color) !important; }
+
+/* Make header area clickable only where nav is: center the inner nav and add side margins so rounded edges are visible */
+#navbar nav { display:block; }
+.nav-inner { max-width: 1400px; margin: 8px auto; }
+
+/* When scrolled, make the nav narrower (centered pill) */
+.nav-inner.scrolled { max-width: 980px; }
+
+/* Mobile vertical connector (between step cards) - disabled on mobile */
+.mobile-connector { position: absolute; left: 1.25rem; top: 0; bottom: 0; width: 2px; background: #e5e7eb; display:none !important; }
+
+/* Style for the highlighted step card (step 2) */
+.step-card[data-step="2"] {
+    background: var(--primary-color);
+    color: #fff;
+    border-color: transparent;
+}
+.step-card[data-step="2"] h4,
+.step-card[data-step="2"] p,
+.step-card[data-step="2"] .text-4xl { color: #fff !important; }
+.step-card[data-step="2"] .p-3 { background-color: rgba(255,255,255,0.08) !important; }
+.step-card[data-step="2"] i { color: #fff !important; }
+
+/* Mobile tweaks */
+@media (max-width: 1024px){
+    .nav-inner { padding: 1rem 1rem; }
+    .nav-inner.scrolled { padding: 0.5rem 1rem; }
+}
+
+
+        /* Hero Visual Elements Animation */
+        @keyframes float-qr {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0.8; }
+            50% { transform: translateY(-10px) rotate(2deg); opacity: 1; }
+            100% { transform: translateY(0) rotate(0deg); opacity: 0.8; }
+        }
+
+        @keyframes float-icon {
+            0% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(5px) scale(1.05); }
+            100% { transform: translateY(0) scale(1); }
+        }
+
+        .floating-qr {
+            animation: float-qr 5s ease-in-out infinite;
+        }
+        .floating-icon {
+            animation: float-icon 6s ease-in-out infinite;
+        }
+
+        /* Jumping and spinning animation for hero image */
+        @keyframes jump {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-20px); }
+            60% { transform: translateY(-10px); }
+        }
+
+        @keyframes spin {
+            0%, 80% { transform: rotateY(0deg); }
+            100% { transform: rotateY(360deg); }
+        }
+
+        .spin-animation {
+            animation: jump 1s ease-in-out infinite, spin 5s linear infinite;
+        }
+
+        /* Responsive adjustments for smaller devices */
+        @media (max-width: 768px) {
+            .spin-animation {
+                animation: jump 1s ease-in-out infinite, spin 5s linear infinite;
+                max-width: 200px;
+            }
+        }
+
+        /* Smooth wave separators for the product section (mobile-friendly) */
+        .wave{ position:absolute; left:0; width:100%; height:120px; z-index:10; pointer-events:none; }
+        .wave svg{ display:block; width:100%; height:100%; }
+        .wave-top{ top:0; transform: translateY(-1px); }
+        .wave-bottom{ bottom:0; transform: translateY(1px) rotate(180deg); }
+        @media (max-width: 768px){ .wave{ height:80px; } }
+
+        /* Scroll reveal animations for product section */
+        .reveal{ opacity:0; transform: translateY(10px); transition: opacity 2000ms ease, transform 2000ms ease; }
+        .reveal-left{ transform: translateX(-40px); }
+        .reveal-right{ transform: translateX(40px); }
+        .reveal.in-view{ opacity:1; transform: translateX(0) translateY(0); }
+        @media (max-width: 768px){
+            .reveal-left, .reveal-right{ transform: translateY(20px); }
+        }
+
+        /* Heartbeat pulse for Pro pricing card */
+        @keyframes heartbeat {
+            0% { transform: scale(1.05); }
+            10% { transform: scale(1.09); }
+            20% { transform: scale(1.05); }
+            30% { transform: scale(1.09); }
+            40% { transform: scale(1.05); }
+            100% { transform: scale(1.05); }
+        }
+        .heartbeat { animation: heartbeat 2s ease-in-out infinite; will-change: transform; }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Navbar Container (Matching the provided image structure) -->
+<header id="navbar" class="fixed top-0 left-0 right-0 z-[9999] pointer-events-none">
+    <nav class="w-full pointer-events-auto">
+        <div class="nav-inner max-w-7xl mx-auto px-4 lg:px-8 py-6 flex items-center justify-between transition-all duration-300">
+
+            <!-- Logo -->
+            <div class="logo flex items-center space-x-2">
+                <img src="./IMG_8135.PNG" class="logo-img" alt="">
+            </div>
+
+            <!-- Desktop Navigation Links (Center) -->
+            <div class="nav-links hidden lg:flex space-x-8 text-sm font-medium">
+                <a href="#" class="nav-link relative group">Home<span class="underline"></span></a>
+                <a href="#" class="nav-link relative group">Features<span class="underline"></span></a>
+                <a href="#" class="nav-link relative group">Pricing<span class="underline"></span></a>
+                <a href="#" class="nav-link relative group">Clients<span class="underline"></span></a>
+            </div>
+
+            <!-- Contact Button (Right) -->
+            <a href="#" class="contact-btn hidden lg:inline-flex items-center justify-center px-5 py-2 text-sm font-semibold rounded-xl transition duration-300 saas-shadow">
+                Contact
+            </a>
+
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-btn" class="lg:hidden p-2 text-white hover:text-white transition duration-150">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Menu (Hidden by default) -->
+        <div id="mobile-menu" class="hidden lg:hidden mt-3 mx-auto p-4 bg-white saas-shadow rounded-xl border border-gray-100 max-w-md">
+            <div class="flex flex-col space-y-3 text-sm font-medium text-gray-700">
+                <a href="#" class="p-2 rounded-lg hover:bg-gray-50">Home</a>
+                <a href="#" class="p-2 rounded-lg hover:bg-gray-50">Features</a>
+                <a href="#" class="p-2 rounded-lg hover:bg-gray-50">Pricing</a>
+                <a href="#" class="p-2 rounded-lg hover:bg-gray-50">Contact</a>
+                <a href="#" class="p-2 text-center text-white rounded-lg transition duration-300 mt-2 login-btn">Login</a>
+            </div>
+        </div>
+    </nav>
+</header>
+
+    <div class="hero-wrapper">
+        <!-- Hero Section - Moved inside hero-wrapper -->
+        <section class="hero min-h-screen flex items-center max-w-7xl mx-auto px-4 lg:px-8 pt-32 pb-20 lg:pt-40">
+            <div class="grid lg:grid-cols-12 gap-12 items-center w-full">
+
+                <!-- Hero Content (Left Side) -->
+                <div class="lg:col-span-6 xl:col-span-7 text-center lg:text-left">
+
+                    <!-- Bold Headline -->
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight tracking-tight mb-6 text-white">
+                        Turn Your Restaurant Menu into a QR Code in Seconds.
+                    </h1>
+
+                    <!-- Subheading -->
+                    <p class="text-lg sm:text-xl text-white mb-10 max-w-xl lg:max-w-none mx-auto lg:mx-0">
+                        Let customers browse your menu digitally — fast, contactless, and eco-friendly.
+                    </p>
+
+                    <!-- Call-to-Action Buttons -->
+                    <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 justify-center lg:justify-start">
+                        <!-- Primary CTA: Contact Us -->
+                        <a href="#" class="inline-flex items-center justify-center px-8 py-3 text-lg font-semibold text-white rounded-xl transition duration-300 saas-shadow hover:scale-[1.02]" style="background-color: var(--primary-color); box-shadow: 0 5px 20px rgba(0, 168, 132, 0.5);">
+                            contact us
+                        </a>
+                        <!-- Secondary CTA: See Demo -->
+                        <a href="#" class="inline-flex items-center justify-center px-8 py-3 text-lg font-semibold rounded-xl border-2 transition duration-300 hover:bg-gray-100 hover:scale-[1.02]" style="color: var(--primary-color); border-color: var(--primary-color);">
+                            See Demo
+                            <i data-lucide="arrow-right" class="w-5 h-5 ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Hero Visual (Right Side) -->
+                <div class="lg:col-span-6 xl:col-span-5 relative flex justify-center lg:justify-end mt-12 lg:mt-0">
+                    <img src="./my_qr_code.png" alt="Hero Image" class="w-full max-w-sm rounded-2xl saas-shadow spin-animation">
+                </div>
+                <!-- End Hero Visual -->
+
+            </div>
+        </section>
+    </div>
+
+    <!-- JavaScript for Mobile Menu Toggle and Lucide Icons -->
+    <script>
+    lucide.createIcons();
+
+    // Mobile Menu Toggle
+    document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+        const menu = document.getElementById('mobile-menu');
+        menu.classList.toggle('hidden');
+
+        const icon = this.querySelector('i');
+        icon.setAttribute('data-lucide', menu.classList.contains('hidden') ? 'menu' : 'x');
+        lucide.createIcons();
+    });
+
+    // Sticky Glass Navbar on Scroll - toggle the .scrolled class on .nav-inner
+    const navInner = document.querySelector('#navbar .nav-inner');
+    const SCROLL_THRESHOLD = 80; // px scrolled before shrinking
+
+    function updateNavbarOnScroll() {
+        if (!navInner) return;
+        if (window.scrollY > SCROLL_THRESHOLD) {
+            navInner.classList.add('scrolled');
+        } else {
+            navInner.classList.remove('scrolled');
+        }
+    }
+
+    // initialize state and attach listeners
+    window.addEventListener('scroll', updateNavbarOnScroll);
+    window.addEventListener('load', function() {
+        lucide.createIcons();
+        updateNavbarOnScroll();
+
+        // Scroll reveal for product and about sections
+        const revealElements = document.querySelectorAll('#product-preview .reveal, #about-us .reveal');
+        const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting){
+                    entry.target.classList.add('in-view');
+                    obs.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0, rootMargin: '0px 0px -10% 0px' });
+        revealElements.forEach(el => observer.observe(el));
+
+        // Count-up animation for numbers
+        const counters = document.querySelectorAll('#product-preview .count');
+        const countObserver = new IntersectionObserver((entries, obs) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting){
+                    const el = entry.target;
+                    const target = parseFloat(el.getAttribute('data-target') || '0');
+                    const decimals = parseInt(el.getAttribute('data-decimals') || '0', 10);
+                    const duration = 1500; // ms
+                    const startTime = performance.now();
+                    const start = 0;
+
+                    function tick(now){
+                        const elapsed = now - startTime;
+                        const progress = Math.min(elapsed / duration, 1);
+                        const value = start + (target - start) * progress;
+                        el.textContent = value.toFixed(decimals);
+                        if(progress < 1){ requestAnimationFrame(tick); }
+                    }
+                    requestAnimationFrame(tick);
+                    obs.unobserve(el);
+                }
+            });
+        }, { threshold: 0, rootMargin: '0px 0px -10% 0px' });
+        counters.forEach(c => countObserver.observe(c));
+    });
+</script>
+
+
+    <!-- About Us Section -->
+    <section id="about-us" class="pt-20 pb-32  lg:pb-16">
+        <div class="max-w-7xl mx-auto px-4 lg:px-8 text-center">
+            
+            <!-- Section Header -->
+            <h2 class="text-xs font-semibold mb-3 text-gray-500 uppercase tracking-widest">
+                About Us
+            </h2>
+            <h3 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight mb-4" style="color:var(--text-color);">
+                Why Choose Us
+            </h3>
+            <p class="text-xl text-gray-500 mb-16 max-w-2xl mx-auto">
+                We focus on speed, simplicity, and support so your restaurant can thrive.
+            </p>
+
+            <!-- Steps Container (Horizontal on Desktop, Vertical on Mobile) -->
+            <div class="relative flex flex-col lg:flex-row justify-between items-start lg:space-x-8">
+
+                <!-- Desktop Timeline Line -->
+                <div class="hidden lg:block absolute top-10 left-0 right-0 h-0.5 bg-gray-200 mx-10"></div>
+                
+                <!-- Step 1 Card -->
+                <div class="step-card flex-1 p-6 md:p-8 bg-white saas-shadow rounded-2xl border-2 border-transparent hover:border-gray-100 transition duration-300 w-full mb-8 lg:mb-0 lg:z-10 text-left reveal reveal-left" data-step="1">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-4xl font-extrabold" style="color: var(--primary-color);">01</span>
+                        <div class="p-3 rounded-full" style="background-color: rgba(0, 168, 132, 0.1);">
+                            <i data-lucide="upload-cloud" class="w-6 h-6" style="color: var(--primary-color);"></i>
+                        </div>
+                    </div>
+                    
+                    <h4 class="text-xl font-bold mb-3 mt-4" style="color:var(--text-color);">Fast & Reliable</h4>
+                    <p class="text-gray-500 text-base">
+                        Lightning-fast setup and dependable uptime so your digital menu is always ready.
+                    </p>
+                </div>
+                
+                <!-- Desktop Arrow 1 -->
+                <div class="hidden lg:flex absolute top-1/2 -translate-y-1/2 z-20" style="color: var(--primary-color); left:33%;">
+                    <i data-lucide="chevron-right" class="w-8 h-8"></i>
+                </div>
+
+                <!-- Step 2 Card -->
+                <div class="step-card flex-1 p-6 md:p-8 bg-white saas-shadow rounded-2xl border-2 border-transparent hover:border-gray-100 transition duration-300 w-full mb-8 lg:mb-0 lg:z-10 text-left reveal" data-step="2">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-4xl font-extrabold" style="color: var(--primary-color);">02</span>
+                        <div class="p-3 rounded-full" style="background-color: rgba(0, 168, 132, 0.1);">
+                            <i data-lucide="wrench" class="w-6 h-6" style="color: white;"></i>
+                        </div>
+                    </div>
+                    
+                    <h4 class="text-xl font-bold mb-3 mt-4" style="color:var(--text-color);">Easy User Experience</h4>
+                    <p class="text-gray-500 text-base">
+                        Clean, intuitive, and mobile-first — customers browse faster with zero friction.
+                    </p>
+                </div>
+                
+                <div class="hidden lg:flex absolute top-1/2 -translate-y-1/2 z-20" style="color: var(--primary-color); right:33%;">
+                    <i data-lucide="chevron-right" class="w-8 h-8"></i>
+                </div>
+                <!-- Mobile Connector removed for cleaner mobile layout -->
+
+                <!-- Step 3 Card -->
+                <div class="step-card flex-1 p-6 md:p-8 bg-white saas-shadow rounded-2xl border-2 border-transparent hover:border-gray-100 transition duration-300 w-full lg:z-10 text-left reveal reveal-right" data-step="3">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-4xl font-extrabold" style="color: var(--primary-color);">03</span>
+                        <div class="p-3 rounded-full" style="background-color: rgba(0, 168, 132, 0.1);">
+                            <i data-lucide="smartphone" class="w-6 h-6" style="color: var(--primary-color);"></i>
+                        </div>
+                    </div>
+                    
+                    <h4 class="text-xl font-bold mb-3 mt-4" style="color:var(--text-color);">24/7 Customer Support</h4>
+                    <p class="text-gray-500 text-base">
+                        Our dedicated support team is available around the clock to assist you with any questions or issues.
+                    </p>
+                </div>
+            </div>
+            <!-- End Steps Container -->
+
+        </div>
+    </section>
+
+    <!-- Product Preview Section with Smooth Wave Separators -->
+    <section id="product-preview" class="relative bg-[#00A884] pt-36 pb-32 lg:pt-44 lg:pb-44">
+        <!-- Top wave separator (responsive SVG) -->
+        <div class="wave wave-top">
+            <svg viewBox="0 0 1440 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0,80 C240,20 480,20 720,80 C960,140 1200,140 1440,80 L1440,0 L0,0 Z" fill="#ffffff"/>
+            </svg>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-6 sm:px-6 lg:px-8 relative z-0">
+            <!-- Header -->
+            <div class="text-center mb-16">
+                <h3 class="text-xs font-semibold mb-3 text-white uppercase tracking-widest">Product Showcase</h3>
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight mb-4 text-white">See Bemi Creatives in Action</h2>
+                <p class="text-xl text-white max-w-2xl mx-auto">A simple, digital menu experience for you and your customers.</p>
+            </div>
+
+            <!-- Content Grid -->
+            <div class="grid lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- Left Column: Product Mockup -->
+                <div class="lg:col-span-6 relative flex justify-center lg:justify-start pt-12 lg:pt-0 reveal reveal-left">
+                    <div class="relative w-full max-w-md p-4 bg-gray-900 rounded-[2.5rem] shadow-lg border-4 border-gray-700 transform hover:scale-[1.02] transition duration-500">
+                        <div class="h-[32rem] bg-white rounded-3xl overflow-hidden shadow-inner">
+                            <img src="./demo.jpg" alt="Phone screen preview" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/720x1152/ffffff/00A884?text=Your+Image+Here';">
+                        </div>
+                    </div>
+                    
+                    <!-- Floating QR Code -->
+                    <div class="absolute top-10 right-0 p-3 bg-white rounded-xl shadow-lg z-10 transform translate-x-1/4 -rotate-3">
+                        <i data-lucide="qr-code" class="w-16 h-16 text-[#00A884]"></i>
+                        <p class="text-sm font-medium text-center mt-1 text-gray-700">Scan Demo</p>
+                    </div>
+                </div>
+
+                <!-- Right Column: Stats and CTA -->
+                <div class="lg:col-span-6 text-center lg:text-left pt-12 lg:pt-0 reveal reveal-right">
+                    <h3 class="text-2xl sm:text-3xl font-extrabold leading-tight mb-10 text-white">Effortless management and a seamless user experience.</h3>
+
+                    <div class="grid grid-cols-2 gap-x-8 gap-y-10">
+                        
+                        <!-- Metric 1: App-Free Experience -->
+                        <div>
+                            <p class="text-4xl sm:text-6xl lg:text-7xl font-extrabold text-white"><span class="count" data-target="0" data-decimals="0">0</span></p>
+                            <p class="text-lg font-semibold mt-1 text-white">Required Apps</p>
+                            <p class="text-sm text-white/90">Customers access your menu instantly through their camera.</p>
+                        </div>
+                        
+                        <!-- Metric 2: Uptime/Reliability -->
+                        <div>
+                            <p class="text-4xl sm:text-6xl lg:text-7xl font-extrabold text-white"><span class="count" data-target="99.9" data-decimals="1">0</span><span class="suffix">%</span></p>
+                            <p class="text-lg font-semibold mt-1 text-white">Guaranteed Uptime</p>
+                            <p class="text-sm text-white/90">Cloud-hosted reliability means your menu is always available.</p>
+                        </div>
+                        
+                        <!-- Metric 3: Customization/Branding -->
+                        <div>
+                            <p class="text-4xl sm:text-6xl lg:text-7xl font-extrabold text-white"><span class="count" data-target="100" data-decimals="0">0</span><span class="suffix">%</span></p>
+                            <p class="text-lg font-semibold mt-1 text-white">Brand Match</p>
+                            <p class="text-sm text-white/90">Colors, fonts, and logos customized to reflect your restaurant identity.</p>
+                        </div>
+
+                        <!-- Metric 4: Update Speed -->
+                        <div>
+                            <p class="text-4xl sm:text-6xl lg:text-7xl font-extrabold text-white"><span class="count" data-target="30" data-decimals="0">0</span></p>
+                            <p class="text-lg font-semibold mt-1 text-white">Second Updates</p>
+                            <p class="text-sm text-white/90">Push changes live faster than any print job.</p>
+                        </div>
+
+                    </div>
+
+                    <!-- CTA Button -->
+                    <div class="mt-12">
+                        <a href="#" class="inline-flex items-center justify-center px-8 py-3 text-lg font-semibold text-white rounded-xl transition duration-300 shadow-lg hover:scale-[1.02] bg-white/10 border border-white/10 backdrop-blur-sm">
+                            See Sample Menu
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom wave separator (responsive SVG) -->
+        <div class="wave wave-bottom">
+            <svg viewBox="0 0 1440 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0,80 C240,20 480,20 720,80 C960,140 1200,140 1440,80 L1440,0 L0,0 Z" fill="#ffffff"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Pricing Section (NEW) -->
+    <section id="pricing" class="py-20 lg:py-32 how-it-works-bg">
+        <div class="max-w-7xl mx-auto px-4 lg:px-8 text-center">
+            
+            <!-- Header -->
+            <h3 class="text-xs font-semibold mb-3 text-gray-500 uppercase tracking-widest">
+                Simple & Flexible
+            </h3>
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight mb-4" style="color:var(--text-color);">
+                Plans Tailored for Every Restaurant
+            </h2>
+            <p class="text-xl text-gray-500 max-w-2xl mx-auto mb-12">
+                Start small, scale big. Choose the right plan to digitalize your menu and streamline operations.
+            </p>
+
+            <!-- Pricing Toggle (Monthly/Annual) -->
+        
+
+            <!-- Pricing Cards Container -->
+            <div class="grid lg:grid-cols-3 gap-8 items-stretch">
+
+                <!-- Plan 1: Starter -->
+                <div class="step-card p-8 bg-white saas-shadow rounded-3xl border-2 border-gray-100 text-left flex flex-col justify-between" data-step="11">
+                    <div>
+                        <h4 class="text-2xl font-bold mb-2" style="color:var(--text-color);">Starter</h4>
+                        <p class="text-sm text-gray-500 mb-6">Perfect for single locations or testing the waters.</p>
+                        
+                        <div class="text-5xl font-extrabold mb-1" style="color:var(--primary-color);">$19<span class="text-xl font-normal text-gray-600">/mo</span></div>
+                        <p class="text-sm text-gray-400 mb-8" id="starter-price-detail">Billed monthly</p>
+                        
+                        <h5 class="font-bold uppercase text-sm text-gray-700 mb-4">Key Features:</h5>
+                        <ul class="space-y-3 text-sm">
+                            <li class="flex items-start space-x-2">
+                                <i data-lucide="check-circle" class="w-5 h-5 flex-shrink-0" style="color: var(--primary-color);"></i>
+                                <span class="text-gray-600">Single location access</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <i data-lucide="check-circle" class="w-5 h-5 flex-shrink-0" style="color: var(--primary-color);"></i>
+                                <span class="text-gray-600">Branded Digital Menu</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <i data-lucide="check-circle" class="w-5 h-5 flex-shrink-0" style="color: var(--primary-color);"></i>
+                                <span class="text-gray-600">Unlimited menu updates</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <i data-lucide="minus-circle" class="w-5 h-5 flex-shrink-0 text-gray-400"></i>
+                                <span class="text-gray-400 line-through">Advanced analytics dashboard</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <a href="#" class="w-full mt-10 text-center py-3 text-lg font-semibold rounded-xl border-2 transition duration-300 hover:bg-gray-100" style="color: var(--primary-color); border-color: var(--primary-color);">
+                        Start Free Trial
+                    </a>
+                </div>
+
+                <!-- Plan 2: Pro (Highlighted) -->
+                <div class="step-card p-8 saas-shadow rounded-3xl text-left flex flex-col justify-between transform scale-[1.05] border-4 heartbeat" style="background-color: var(--primary-color); border-color: #008f73; color: white;" data-step="12">
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                             <h4 class="text-2xl font-bold">Pro</h4>
+                             <span class="text-xs font-bold px-3 py-1 rounded-full bg-white text-gray-900">Most Popular</span>
+                        </div>
+                        <p class="text-sm opacity-80 mb-6">The best plan for growing, multi-faceted restaurants.</p>
+                        
+                        <div class="text-5xl font-extrabold mb-1">$49<span class="text-xl font-normal opacity-80">/mo</span></div>
+                        <p class="text-sm opacity-60 mb-8" id="pro-price-detail">Billed monthly</p>
+                        
+                        <h5 class="font-bold uppercase text-sm mb-4">Key Features:</h5>
+                        <ul class="space-y-3 text-sm">
+                            <li class="flex items-start space-x-2">
+                                <i data-lucide="check-circle" class="w-5 h-5 flex-shrink-0 text-white"></i>
+                                <span>Up to 5 locations</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <i data-lucide="check-circle" class="w-5 h-5 flex-shrink-0 text-white"></i>
+                                <span>**Advanced analytics dashboard**</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <i data-lucide="check-circle" class="w-5 h-5 flex-shrink-0 text-white"></i>
+                                <span>Multi-language support</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <i data-lucide="check-circle" class="w-5 h-5 flex-shrink-0 text-white"></i>
+                                <span>QR code ordering system</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <a href="#" class="w-full mt-10 text-center py-3 text-lg font-semibold rounded-xl transition duration-300 saas-shadow hover:scale-[1.02] bg-white text-gray-900" style="box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);">
+                        Get Started
+                    </a>
+                </div>
+
+                <!-- Plan 3: Enterprise -->
+                <div class="step-card p-8 bg-white saas-shadow rounded-3xl border-2 border-gray-100 text-left flex flex-col justify-between" data-step="13">
+                    <div>
+                        <h4 class="text-2xl font-bold mb-2" style="color:var(--text-color);">Enterprise</h4>
+                        <p class="text-sm text-gray-500 mb-6">Custom features and dedicated support for large chains.</p>
+                        
+                        <div class="text-5xl font-extrabold mb-1" style="color:var(--primary-color);">Custom</div>
+                        <p class="text-sm text-gray-400 mb-8">Contact us for pricing</p>
+                        
+                        <h5 class="font-bold uppercase text-sm text-gray-700 mb-4">Key Features:</h5>
+                        <ul class="space-y-3 text-sm">
+                            <li class="flex items-start space-x-2">
+                                <i data-lucide="check-circle" class="w-5 h-5 flex-shrink-0" style="color: var(--primary-color);"></i>
+                                <span class="text-gray-600">Unlimited locations</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <i data-lucide="check-circle" class="w-5 h-5 flex-shrink-0" style="color: var(--primary-color);"></i>
+                                <span class="text-gray-600">Dedicated Account Manager</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <i data-lucide="check-circle" class="w-5 h-5 flex-shrink-0" style="color: var(--primary-color);"></i>
+                                <span class="text-gray-600">White-label options</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <i data-lucide="check-circle" class="w-5 h-5 flex-shrink-0" style="color: var(--primary-color);"></i>
+                                <span class="text-gray-600">Priority 24/7 support</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <a href="#" class="w-full mt-10 text-center py-3 text-lg font-semibold rounded-xl transition duration-300 bg-gray-200 text-gray-700 hover:bg-gray-300" style="border: 2px solid transparent;">
+                        Contact Sales
+                    </a>
+                </div>
+
+            </div>
+            <!-- End Pricing Cards Container -->
+
+        </div>
+    </section>
+
+
+
+</body>
+</html>
